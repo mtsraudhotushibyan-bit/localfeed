@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LokalFeed — Berbagi Info & Iklan Produk</title>
+  <!-- Tailwind CSS dengan dukungan darkMode: 'class' -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#f43f5e',
+              600: '#e11d48',
+              orange: '#f97316',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .story-ring {
+      background: linear-gradient(45deg, #f59e0b, #f97316, #f43f5e, #d946ef);
+    }
+    .story-ring-seen { background: #cbd5e1; }
+    .dark .story-ring-seen { background: #334155; }
+    @keyframes popHeart {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35); }
+      70% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart { animation: popHeart 0.4s ease-out; }
+    @keyframes storyProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .story-progress-active { animation: storyProgress 5s linear forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    @keyframes doubleTapHeart {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+      25% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      60% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
+    }
+    .double-tap-heart { animation: doubleTapHeart 0.75s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-200 selection:bg-rose-100 selection:text-rose-600">
+
+  <!-- ==========================================
+       HALAMAN / MODAL AUTENTIKASI (LOGIN & SIGN UP)
+       ========================================== -->
+  <div id="auth-overlay" class="hidden fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 overflow-y-auto flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto animate-fade-in">
+      <!-- Panel Kiri Branding (Desktop) -->
+      <div class="hidden lg:flex flex-col justify-between p-10 bg-gradient-to-br from-orange-500 via-rose-500 to-pink-600 text-white relative overflow-hidden">
+        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-white/10 blur-2xl"></div>
+        <div class="absolute -left-10 top-10 w-40 h-40 rounded-full bg-amber-300/20 blur-xl"></div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-8">
+            <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-lg">
+              <i data-lucide="store" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h1 class="font-display font-extrabold text-2xl tracking-tight">LokalFeed</h1>
+              <p class="text-xs text-white/80">Info Komunitas & Katalog Produk</p>
+            </div>
+          </div>
+          <h2 class="font-display font-extrabold text-3xl leading-tight mb-4">
+            Promosikan Produk & Bagikan Info Lebih Mudah.
+          </h2>
+          <p class="text-sm text-white/90 leading-relaxed">
+            Platform media sosial ringan mirip Instagram yang dirancang khusus untuk UMKM, penyedia jasa, dan warga lokal terhubung langsung via WhatsApp.
+          </p>
+        </div>
+        <div class="relative z-10 space-y-3 mt-10">
+          <div class="flex items-center gap-3 text-xs bg-white/15 backdrop-blur rounded-2xl p-3">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-200 shrink-0"></i>
+            <span>Multi-akun lokal (Daftar, Masuk, Ganti Akun)</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs bg-white/15 backdrop-blur rounded-2xl p-3">
+            <i data-lucide="message-circle" class="w-4 h-4 text-amber-200 shrink-0"></i>
+            <span>Terintegrasi tombol Pesan via WhatsApp</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs bg-white/15 backdrop-blur rounded-2xl p-3">
+            <i data-lucide="moon" class="w-4 h-4 text-amber-200 shrink-0"></i>
+            <span>Mendukung Mode Gelap & Terang otomatis</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Kanan Form Auth -->
+      <div class="p-6 sm:p-8 flex flex-col justify-center">
+        <!-- Logo Mobile -->
+        <div class="flex lg:hidden items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow">
+              <i data-lucide="store" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="font-display font-extrabold text-xl bg-gradient-to-r from-orange-600 to-rose-600 bg-clip-text text-transparent">LokalFeed</h1>
+              <p class="text-[10px] text-slate-400 -mt-1">Info & Katalog Produk</p>
+            </div>
+          </div>
+          <button onclick="toggleTheme()" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+        </div>
+
+        <!-- Tabs Masuk / Daftar -->
+        <div class="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl mb-6">
+          <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
+            Masuk
+          </button>
+          <button type="button" id="auth-tab-signup" onclick="switchAuthTab('signup')" class="flex-1 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            Daftar Akun
+          </button>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-medium flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="auth-error-text"></span>
+        </div>
+
+        <!-- FORM LOGIN -->
+        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Username</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">@</span>
+              <input type="text" id="login-username" required placeholder="kedainusantara" class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Password</label>
+            <input type="password" id="login-password" required placeholder="Masukkan password" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-bold text-sm shadow-md shadow-rose-200 dark:shadow-none transition-all active:scale-[0.98]">
+            Masuk ke LokalFeed
+          </button>
+
+          <div class="relative py-2">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200 dark:border-slate-700"></div></div>
+            <div class="relative flex justify-center"><span class="bg-white dark:bg-slate-900 px-3 text-[11px] text-slate-400">atau coba langsung</span></div>
+          </div>
+
+          <button type="button" onclick="loginDemoAccount()" class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition-colors">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+            <span>Coba Akun Demo (@kedainusantara)</span>
+          </button>
+        </form>
+
+        <!-- FORM SIGN UP -->
+        <form id="form-signup" onsubmit="handleSignup(event)" class="hidden space-y-3 max-h-[65vh] overflow-y-auto pr-1">
+          <div class="flex items-center gap-3 pb-1">
+            <div id="signup-avatar-preview" class="w-14 h-14 rounded-full bg-gradient-to-tr from-orange-500 to-rose-500 text-white font-bold flex items-center justify-center text-lg shrink-0 overflow-hidden border-2 border-white dark:border-slate-700 shadow">
+              <i data-lucide="user" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <button type="button" onclick="document.getElementById('signup-avatar-input').click()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors">
+                Upload Foto Profil
+              </button>
+              <p class="text-[10px] text-slate-400 mt-1">Opsional (JPG/PNG)</p>
+              <input type="file" id="signup-avatar-input" accept="image/*" class="hidden" onchange="handleSignupAvatarUpload(event)" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nama / Nama Toko *</label>
+              <input type="text" id="signup-name" required placeholder="Kopi Senja" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Username (@unik) *</label>
+              <input type="text" id="signup-username" required placeholder="kopisenja_id" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password (min. 4) *</label>
+              <input type="password" id="signup-password" required minlength="4" placeholder="••••" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">No. WhatsApp *</label>
+              <input type="tel" id="signup-wa" required placeholder="081234567890" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Kategori Akun</label>
+            <select id="signup-category" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400">
+              <option value="Toko/UMKM">Toko / UMKM</option>
+              <option value="Jasa">Jasa & Layanan</option>
+              <option value="Komunitas/Info">Komunitas / Info Warga</option>
+              <option value="Pribadi">Pribadi</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Bio Singkat</label>
+            <textarea id="signup-bio" rows="2" placeholder="Ceritakan produk atau informasi yang Anda bagikan..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400 resize-none"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-rose-600 hover:bg-rose-600 dark:hover:bg-rose-500 text-white font-bold text-sm transition-colors">
+            Daftar & Masuk
+          </button>
+        </form>
+
+        <!-- Tombol Tutup (jika sudah pernah login dan hanya buka modal ganti akun) -->
+        <button id="auth-close-btn" onclick="closeAuthOverlay()" class="hidden mt-4 text-center text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 underline">
+          Batal & kembali ke beranda
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       STRUKTUR UTAMA APLIKASI
+       ========================================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR KIRI (Desktop lg:) -->
+    <aside class="hidden lg:flex flex-col w-64 xl:w-72 fixed inset-y-0 left-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 px-4 py-6 z-30">
+      <!-- Logo -->
+      <a href="#" onclick="switchView('feed'); return false;" class="flex items-center gap-2.5 px-3 mb-7">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-md shadow-rose-200 dark:shadow-none">
+          <i data-lucide="store" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-xl tracking-tight bg-gradient-to-r from-orange-600 to-rose-600 bg-clip-text text-transparent">LokalFeed</h1>
+          <p class="text-[10px] font-medium text-slate-400 -mt-1">Info & Katalog Produk</p>
+        </div>
+      </a>
+
+      <!-- Menu Navigasi -->
+      <nav class="flex-1 space-y-1.5">
+        <button onclick="switchView('feed')" id="nav-desk-feed" class="nav-desk-btn w-full flex items-center gap-3.5 px-3 py-3 rounded-xl text-sm font-semibold transition-all text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800">
+          <i data-lucide="home" class="w-5 h-5"></i><span>Beranda</span>
+        </button>
+        <button onclick="switchView('explore')" id="nav-desk-explore" class="nav-desk-btn w-full flex items-center gap-3.5 px-3 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          <i data-lucide="compass" class="w-5 h-5"></i><span>Jelajah Katalog</span>
+        </button>
+        <button onclick="openCreateModal()" class="w-full flex items-center gap-3.5 px-3 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600">
+          <i data-lucide="plus-square" class="w-5 h-5"></i><span>Buat Postingan</span>
+        </button>
+        <button onclick="switchView('saved')" id="nav-desk-saved" class="nav-desk-btn w-full flex items-center gap-3.5 px-3 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          <i data-lucide="bookmark" class="w-5 h-5"></i><span>Tersimpan</span>
+        </button>
+        <button onclick="openProfile(currentUser.id)" id="nav-desk-profile" class="nav-desk-btn w-full flex items-center gap-3.5 px-3 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          <i data-lucide="user" class="w-5 h-5"></i><span>Profil Saya</span>
+        </button>
+      </nav>
+
+      <!-- Toggle Tema & Akun Aktif -->
+      <div class="space-y-2 mt-auto pt-4 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="toggleTheme()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          <span class="dark:hidden">Aktifkan Mode Gelap</span>
+          <span class="hidden dark:inline">Aktifkan Mode Terang</span>
+        </button>
+
+        <div onclick="openProfile(currentUser.id)" class="cursor-pointer p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-100 dark:border-slate-700/60 flex items-center gap-2.5">
+          <div id="sidebar-user-avatar" class="w-9 h-9 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden"></div>
+          <div class="overflow-hidden flex-1">
+            <p id="sidebar-user-name" class="text-xs font-semibold text-slate-900 dark:text-white truncate"></p>
+            <p id="sidebar-user-handle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="openAuthOverlay(true)" class="py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 transition-colors">
+            Ganti Akun
+          </button>
+          <button onclick="logout()" class="py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-[11px] font-semibold text-rose-600 dark:text-rose-400 transition-colors">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN UTAMA -->
+    <div class="flex-1 lg:pl-64 xl:pl-72 flex flex-col min-h-screen pb-20 lg:pb-10">
+
+      <!-- HEADER ATAS (Sticky) -->
+      <header class="sticky top-0 z-20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          <!-- Logo Mobile -->
+          <div class="flex items-center gap-2 lg:hidden shrink-0" onclick="switchView('feed')">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-sm">
+              <i data-lucide="store" class="w-4 h-4"></i>
+            </div>
+            <span class="font-display font-extrabold text-lg bg-gradient-to-r from-orange-600 to-rose-600 bg-clip-text text-transparent">LokalFeed</span>
+          </div>
+
+          <!-- Pencarian -->
+          <div class="flex-1 max-w-md relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="global-search"
+              oninput="handleSearch(this.value)"
+              placeholder="Cari produk, #hashtag, atau @username..."
+              class="w-full pl-10 pr-9 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-rose-300 rounded-full text-sm outline-none transition-all placeholder:text-slate-400"
+            />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Aksi Kanan Header -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleTheme()" class="lg:hidden p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300" title="Ganti Tema">
+              <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+              <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+            </button>
+            <button onclick="openCreateModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white text-xs font-semibold shadow-sm transition-all active:scale-95">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Posting</span>
+            </button>
+            <button onclick="logout()" class="lg:hidden p-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-500" title="Keluar">
+              <i data-lucide="log-out" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- KONTEN DINAMIS -->
+      <main class="flex-1 w-full max-w-5xl mx-auto px-0 sm:px-4 pt-3 sm:pt-6">
+
+        <!-- VIEW 1: BERANDA (FEED) -->
+        <section id="view-feed" class="flex flex-col lg:flex-row gap-6 justify-center">
+          <div class="w-full max-w-[540px] mx-auto lg:mx-0 space-y-4">
+            <!-- Stories -->
+            <div class="bg-white dark:bg-slate-900 sm:rounded-2xl border-y sm:border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+              <div class="flex items-center justify-between mb-2.5 px-1">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stories Promo & Info</h2>
+                <button onclick="openAddStoryModal()" class="text-[11px] font-semibold text-rose-500 hover:underline">+ Tambah Story</button>
+              </div>
+              <div id="stories-container" class="flex gap-3.5 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <!-- Filter Kategori -->
+            <div class="px-3 sm:px-0">
+              <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+              <div id="active-tag-indicator" class="hidden mt-2 flex items-center gap-2 text-xs">
+                <span class="text-slate-500">Menampilkan hashtag:</span>
+                <span id="active-tag-name" class="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-semibold border border-rose-200 dark:border-rose-800"></span>
+                <button onclick="clearHashtagFilter()" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 underline ml-1">Reset</button>
+              </div>
+            </div>
+
+            <!-- Daftar Postingan -->
+            <div id="feed-posts-container" class="space-y-4 sm:space-y-6 pb-6"></div>
+          </div>
+
+          <!-- Kolom Kanan Desktop -->
+          <div class="hidden lg:block w-80 shrink-0 space-y-5">
+            <!-- Rekomendasi Akun -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rekomendasi Toko & Info</h3>
+              </div>
+              <div id="suggested-accounts" class="space-y-3"></div>
+            </div>
+
+            <!-- Hashtag Populer -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Topik Populer</h3>
+              <div class="flex flex-wrap gap-2" id="popular-hashtags"></div>
+            </div>
+
+            <div class="px-2 text-[11px] text-slate-400 leading-relaxed space-y-1.5">
+              <p>© 2027 LokalFeed • Data tersimpan otomatis di browser (<code class="text-[10px]">localStorage</code>).</p>
+              <button onclick="resetDemoData()" class="hover:text-rose-500 underline">Reset ke Data Demo Awal</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: JELAJAH -->
+        <section id="view-explore" class="hidden px-3 sm:px-0 pb-10">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 class="font-display font-bold text-xl">Jelajah Katalog & Info</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Temukan produk lokal, promo, jasa, dan pengumuman terbaru.</p>
+              </div>
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="explore-filters"></div>
+            </div>
+            <div id="explore-grid" class="grid grid-cols-3 gap-1 sm:gap-3"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: TERSIMPAN -->
+        <section id="view-saved" class="hidden px-3 sm:px-0 pb-10">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+            <div class="flex items-center gap-2.5 mb-5">
+              <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center">
+                <i data-lucide="bookmark" class="w-5 h-5 fill-current"></i>
+              </div>
+              <div>
+                <h2 class="font-display font-bold text-xl">Postingan Tersimpan</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tersimpan khusus untuk akun Anda saat ini.</p>
+              </div>
+            </div>
+            <div id="saved-grid" class="grid grid-cols-3 gap-1 sm:gap-3"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PROFIL PENGGUNA (SENDIRI / ORANG LAIN) -->
+        <section id="view-profile" class="hidden px-3 sm:px-0 pb-10">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="h-28 sm:h-36 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 relative">
+              <div id="profile-header-actions" class="absolute top-3 right-3 flex items-center gap-2"></div>
+            </div>
+            <div class="px-5 sm:px-8 pb-6">
+              <div class="flex flex-col sm:flex-row sm:items-end gap-4 -mt-12 sm:-mt-14 mb-5">
+                <div id="profile-avatar-large" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-white dark:border-slate-900 bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white font-display font-bold text-3xl shadow-md shrink-0 overflow-hidden"></div>
+                <div class="flex-1 pt-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 id="profile-name" class="font-display font-bold text-xl sm:text-2xl"></h2>
+                    <span id="profile-category-badge" class="px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 text-[11px] font-semibold"></span>
+                  </div>
+                  <p id="profile-handle" class="text-sm text-slate-500 dark:text-slate-400"></p>
+                </div>
+                <div class="flex items-center gap-5 py-2.5 px-4 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
+                  <div class="text-center">
+                    <p id="stat-posts" class="font-display font-bold text-lg">0</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Postingan</p>
+                  </div>
+                  <div class="text-center">
+                    <p id="stat-followers" class="font-display font-bold text-lg">0</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Pengikut</p>
+                  </div>
+                  <div class="text-center">
+                    <p id="stat-following" class="font-display font-bold text-lg">0</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Mengikuti</p>
+                  </div>
+                </div>
+              </div>
+
+              <p id="profile-bio" class="text-sm text-slate-700 dark:text-slate-300 max-w-2xl leading-relaxed mb-4"></p>
+              <div id="profile-wa-wrap" class="mb-6"></div>
+
+              <!-- Tab Profil -->
+              <div class="border-t border-slate-200 dark:border-slate-800 flex gap-6">
+                <button onclick="switchProfileTab('posts')" id="tab-prof-posts" class="py-3 text-xs sm:text-sm font-semibold border-t-2 border-slate-900 dark:border-white text-slate-900 dark:text-white -mt-[1px] flex items-center gap-2">
+                  <i data-lucide="grid-3x3" class="w-4 h-4"></i> Postingan
+                </button>
+                <button onclick="switchProfileTab('saved')" id="tab-prof-saved" class="py-3 text-xs sm:text-sm font-medium border-t-2 border-transparent text-slate-500 dark:text-slate-400 -mt-[1px] flex items-center gap-2">
+                  <i data-lucide="bookmark" class="w-4 h-4"></i> Tersimpan
+                </button>
+              </div>
+
+              <div id="profile-grid" class="grid grid-cols-3 gap-1 sm:gap-3 mt-4"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- NAVIGASI BAWAH (Mobile Only) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 z-30 px-2 py-1.5 flex items-center justify-around">
+      <button onclick="switchView('feed')" id="nav-mob-feed" class="nav-mob-btn p-2.5 rounded-xl text-rose-600"><i data-lucide="home" class="w-6 h-6"></i></button>
+      <button onclick="switchView('explore')" id="nav-mob-explore" class="nav-mob-btn p-2.5 rounded-xl text-slate-500 dark:text-slate-400"><i data-lucide="compass" class="w-6 h-6"></i></button>
+      <button onclick="openCreateModal()" class="p-2.5 rounded-2xl bg-gradient-to-tr from-orange-500 to-rose-500 text-white shadow-md active:scale-95 transition-transform"><i data-lucide="plus" class="w-6 h-6"></i></button>
+      <button onclick="switchView('saved')" id="nav-mob-saved" class="nav-mob-btn p-2.5 rounded-xl text-slate-500 dark:text-slate-400"><i data-lucide="bookmark" class="w-6 h-6"></i></button>
+      <button onclick="openProfile(currentUser.id)" id="nav-mob-profile" class="nav-mob-btn p-2.5 rounded-xl text-slate-500 dark:text-slate-400"><i data-lucide="user" class="w-6 h-6"></i></button>
+    </nav>
+  </div>
+
+  <!-- MODAL: STORY VIEWER -->
+  <div id="story-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="relative w-full max-w-sm h-[82vh] max-h-[680px] rounded-3xl overflow-hidden shadow-2xl bg-slate-900 flex flex-col">
+      <div class="absolute top-3 inset-x-3 z-20 flex gap-1">
+        <div class="h-1 flex-1 bg-white/30 rounded-full overflow-hidden">
+          <div id="story-progress-bar" class="h-full bg-white rounded-full"></div>
+        </div>
+      </div>
+      <div class="absolute top-6 inset-x-4 z-20 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="story-modal-avatar" class="w-9 h-9 rounded-full border-2 border-white flex items-center justify-center text-white text-xs font-bold shadow overflow-hidden"></div>
+          <div>
+            <p id="story-modal-author" class="text-white text-sm font-semibold drop-shadow"></p>
+            <p id="story-modal-time" class="text-white/80 text-[11px] drop-shadow"></p>
+          </div>
+        </div>
+        <button onclick="closeStoryModal()" class="p-1.5 rounded-full bg-black/30 hover:bg-black/50 text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="story-modal-bg" class="flex-1 flex flex-col items-center justify-center p-6 text-center text-white">
+        <span id="story-modal-badge" class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-semibold mb-4"></span>
+        <h3 id="story-modal-title" class="font-display font-extrabold text-2xl sm:text-3xl leading-tight mb-3 drop-shadow"></h3>
+        <p id="story-modal-caption" class="text-sm text-white/95 max-w-xs leading-relaxed drop-shadow"></p>
+      </div>
+      <div class="p-4 bg-gradient-to-t from-black/80 to-transparent absolute bottom-0 inset-x-0">
+        <button id="story-cta-btn" class="w-full py-3 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 shadow-lg">Lihat Profil / Detail</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH STORY BARU -->
+  <div id="add-story-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Tambah Story Baru</h3>
+        <button onclick="closeAddStoryModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitNewStory(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Label Singkat</label>
+          <input type="text" id="story-badge-input" required placeholder="PROMO / INFO BARU" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Judul Story</label>
+          <input type="text" id="story-title-input" required placeholder="Diskon 50% Hari Ini!" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Keterangan</label>
+          <textarea id="story-caption-input" rows="2" required placeholder="Berlaku sampai jam 21.00 WIB..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400 resize-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold text-sm">Terbitkan Story</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BUAT POSTINGAN BARU -->
+  <div id="create-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-fade-in my-auto max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="font-display font-bold text-lg">Buat Postingan Baru</h3>
+        <button onclick="closeCreateModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="create-post-form" onsubmit="submitNewPost(event)" class="p-5 space-y-4 overflow-y-auto">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Foto Produk / Info</label>
+          <div id="image-preview-box" class="relative w-full aspect-[16/10] rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:border-rose-300" onclick="document.getElementById('post-image-input').click()">
+            <img id="post-image-preview" class="hidden w-full h-full object-cover" alt="Preview" />
+            <div id="upload-placeholder" class="text-center p-4">
+              <i data-lucide="image-plus" class="w-8 h-8 mx-auto mb-1.5"></i>
+              <p class="text-xs font-medium text-slate-600 dark:text-slate-300">Klik untuk unggah foto dari perangkat</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Atau masukkan URL / pilih template warna</p>
+            </div>
+          </div>
+          <input type="file" id="post-image-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+          <input type="url" id="post-image-url" oninput="handleImageUrlInput(this.value)" placeholder="Atau tempel URL gambar (https://...)" class="mt-2 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-rose-400" />
+          <div class="flex items-center gap-2 mt-2">
+            <span class="text-[11px] text-slate-500">Template:</span>
+            <button type="button" onclick="selectTemplate('linear-gradient(135deg, #f97316, #e11d48)', 'PROMO SPESIAL')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-orange-500 to-rose-600 border-2 border-white shadow"></button>
+            <button type="button" onclick="selectTemplate('linear-gradient(135deg, #0ea5e9, #2563eb)', 'INFO WARGA')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 border-2 border-white shadow"></button>
+            <button type="button" onclick="selectTemplate('linear-gradient(135deg, #10b981, #059669)', 'PRODUK LOKAL')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-emerald-500 to-green-600 border-2 border-white shadow"></button>
+            <button type="button" onclick="selectTemplate('linear-gradient(135deg, #8b5cf6, #d946ef)', 'JASA & LAYANAN')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-violet-500 to-fuchsia-500 border-2 border-white shadow"></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Kategori</label>
+            <select id="post-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400">
+              <option value="Kuliner">Kuliner</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Jasa">Jasa</option>
+              <option value="Info Warga">Info Warga</option>
+              <option value="Promo">Promo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Harga (opsional)</label>
+            <input type="text" id="post-price" placeholder="Rp 25.000" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Judul Postingan *</label>
+            <input type="text" id="post-title" required placeholder="Kopi Susu Gula Aren" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Lokasi</label>
+            <input type="text" id="post-location" placeholder="Sukabumi Kota" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Caption & Hashtag *</label>
+          <textarea id="post-caption" rows="3" required placeholder="Tulis deskripsi produk atau info lengkap... Gunakan #hashtag agar mudah ditemukan." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400 resize-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-bold text-sm shadow-md transition-all">
+          Terbitkan Postingan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL POSTINGAN & KOMENTAR -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl flex flex-col animate-fade-in">
+      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div id="detail-author-btn" class="flex items-center gap-2.5 cursor-pointer">
+          <div id="detail-avatar" class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold overflow-hidden"></div>
+          <div>
+            <p id="detail-author" class="text-sm font-semibold leading-none"></p>
+            <p id="detail-meta" class="text-[11px] text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="detail-delete-btn" class="hidden p-1.5 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-500" title="Hapus Postingan">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+          <button onclick="closeDetailModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+      </div>
+      <div class="overflow-y-auto flex-1 p-5 space-y-4">
+        <div id="detail-media" class="w-full aspect-[16/10] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="detail-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold mb-1"></span>
+            <h3 id="detail-title" class="font-display font-bold text-lg"></h3>
+          </div>
+          <p id="detail-price" class="font-display font-extrabold text-xl text-rose-600 dark:text-rose-400"></p>
+        </div>
+        <p id="detail-caption" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
+        <div id="detail-cta-wrap"></div>
+
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Komentar (<span id="detail-comment-count">0</span>)</h4>
+          <div id="detail-comments-list" class="space-y-2.5 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+      <form onsubmit="submitComment(event)" class="p-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2 shrink-0 bg-slate-50 dark:bg-slate-900">
+        <input type="text" id="comment-input" required placeholder="Tulis komentar..." class="flex-1 px-4 py-2.5 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+        <button type="submit" class="px-4 py-2.5 rounded-full bg-slate-900 dark:bg-rose-600 hover:bg-rose-600 text-white text-xs font-semibold transition-colors">Kirim</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT PROFIL -->
+  <div id="edit-profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg">Edit Profil</h3>
+        <button onclick="closeEditProfileModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="saveProfile(event)" class="p-5 space-y-3.5">
+        <div class="flex items-center gap-3">
+          <div id="edit-avatar-preview" class="w-14 h-14 rounded-full bg-gradient-to-tr from-orange-500 to-rose-500 text-white font-bold flex items-center justify-center overflow-hidden shrink-0"></div>
+          <button type="button" onclick="document.getElementById('edit-avatar-input').click()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Ganti Foto</button>
+          <input type="file" id="edit-avatar-input" accept="image/*" class="hidden" onchange="handleEditAvatarUpload(event)" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nama Lengkap / Toko</label>
+          <input type="text" id="edit-name" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">No. WhatsApp</label>
+            <input type="tel" id="edit-wa" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Kategori</label>
+            <select id="edit-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400">
+              <option value="Toko/UMKM">Toko/UMKM</option>
+              <option value="Jasa">Jasa</option>
+              <option value="Komunitas/Info">Komunitas/Info</option>
+              <option value="Pribadi">Pribadi</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Bio Singkat</label>
+          <textarea id="edit-bio" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400 resize-none"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-rose-600 text-white font-semibold text-sm">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs font-medium animate-fade-in">
+    <i id="toast-icon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <script>
+    // ==============================================
+    // KONFIGURASI STORAGE & SEED DATA
+    // ==============================================
+    const DB_KEY = 'lokalfeed_multiuser_db_v2';
+    const SESSION_KEY = 'lokalfeed_current_user_id';
+    const THEME_KEY = 'lokalfeed_theme';
+    const CATEGORIES = ['Semua', 'Kuliner', 'Fashion', 'Elektronik', 'Jasa', 'Info Warga', 'Promo'];
+
+    const DEFAULT_USERS = [
+      {
+        id: 'u_demo',
+        name: 'Kedai Nusantara',
+        username: 'kedainusantara',
+        password: '1234',
+        wa: '081234567890',
+        category: 'Toko/UMKM',
+        bio: 'Produk kuliner lokal & kopi pilihan. Promo setiap akhir pekan! Pesan langsung via WhatsApp 📦✨',
+        avatar: null,
+        color: 'linear-gradient(135deg, #f97316, #e11d48)',
+        following: ['u_info', 'u_tekno'],
+        savedPosts: ['p2']
+      },
+      {
+        id: 'u_info',
+        name: 'Info Warga Lokal',
+        username: 'infowarga',
+        password: '1234',
+        wa: '081298765432',
+        category: 'Komunitas/Info',
+        bio: 'Berita terbaru, jadwal Car Free Day, bazar UMKM, dan pengumuman penting seputar kota.',
+        avatar: null,
+        color: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+        following: ['u_demo'],
+        savedPosts: []
+      },
+      {
+        id: 'u_tekno',
+        name: 'TeknoCare Service',
+        username: 'teknocare',
+        password: '1234',
+        wa: '085612345678',
+        category: 'Jasa',
+        bio: 'Servis laptop, HP, upgrade SSD & RAM bergaransi. Bisa antar-jemput unit area sekitar.',
+        avatar: null,
+        color: 'linear-gradient(135deg, #8b5cf6, #d946ef)',
+        following: [],
+        savedPosts: []
+      }
+    ];
+
+    const DEFAULT_STORIES = [
+      {
+        id: 's1', userId: 'u_demo', time: '15 mnt lalu', badge: 'FLASH SALE',
+        title: 'Diskon 30% Kopi Susu Literan!',
+        caption: 'Hanya berlaku hari ini sampai jam 21.00 WIB. Pesan sekarang lewat WhatsApp sebelum kehabisan stok!',
+        bg: 'linear-gradient(135deg, #ea580c, #be123c)', seenBy: []
+      },
+      {
+        id: 's2', userId: 'u_info', time: '1 jam lalu', badge: 'PENGUMUMAN',
+        title: 'Car Free Day Minggu Ini',
+        caption: 'Mulai pukul 06.00 - 10.00 WIB di alun-alun kota. Tersedia 40+ stand UMKM kuliner & fashion.',
+        bg: 'linear-gradient(135deg, #0284c7, #1d4ed8)', seenBy: []
+      },
+      {
+        id: 's3', userId: 'u_tekno', time: '3 jam lalu', badge: 'JASA CEPAT',
+        title: 'Servis Laptop Bisa Ditunggu',
+        caption: 'Gratis pengecekan kerusakan & konsultasi upgrade SSD/RAM. Garansi servis 30 hari penuh.',
+        bg: 'linear-gradient(135deg, #7c3aed, #c026d3)', seenBy: []
+      }
+    ];
+
+    const DEFAULT_POSTS = [
+      {
+        id: 'p1', userId: 'u_demo', category: 'Kuliner', time: '20 mnt lalu', location: 'Sukabumi Kota',
+        title: 'Es Kopi Susu Gula Aren (1 Liter)', price: 'Rp 65.000',
+        gradient: 'linear-gradient(135deg, #7c2d12, #ea580c, #f59e0b)', labelOnImage: 'PROMO 30%',
+        image: null,
+        caption: 'Stok kopi untuk kerja di rumah atau kumpul bareng teman! Dibuat dari biji kopi Arabika & gula aren organik. #kopilokal #kuliner #promo',
+        likedBy: ['u_info', 'u_tekno'],
+        comments: [
+          { id: 'c1', userId: 'u_info', text: 'Bisa kirim ke area alun-alun kak?', time: '10 mnt lalu' },
+          { id: 'c2', userId: 'u_demo', text: 'Bisa banget kak, gratis ongkir minimal 2 botol!', time: '5 mnt lalu' }
+        ]
+      },
+      {
+        id: 'p2', userId: 'u_info', category: 'Info Warga', time: '2 jam lalu', location: 'Alun-Alun Kota',
+        title: 'Jadwal Bazar UMKM & Car Free Day', price: '',
+        gradient: 'linear-gradient(135deg, #0c4a6e, #0284c7, #38bdf8)', labelOnImage: 'INFO WARGA',
+        image: null,
+        caption: 'Catat tanggalnya! Minggu ini akan diadakan Bazar Produk Lokal serentak mulai pukul 06.00 pagi. Yuk dukung produk buatan sekitar! #infowarga #umkm #event',
+        likedBy: ['u_demo'],
+        comments: []
+      },
+      {
+        id: 'p3', userId: 'u_tekno', category: 'Jasa', time: '5 jam lalu', location: 'Jl. Bhayangkara',
+        title: 'Jasa Upgrade SSD & Servis Laptop', price: 'Mulai Rp 75.000',
+        gradient: 'linear-gradient(135deg, #4c1d95, #7c3aed, #e879f9)', labelOnImage: 'JASA CEPAT',
+        image: null,
+        caption: 'Laptop lemot? Konsultasikan gratis bersama teknisi berpengalaman kami. Bisa antar-jemput unit. #jasa #elektronik #servislaptop',
+        likedBy: ['u_demo', 'u_info'],
+        comments: []
+      }
+    ];
+
+    // State Global
+    let db = { users: [], posts: [], stories: [] };
+    let currentUser = null;
+    let ui = {
+      view: 'feed',
+      category: 'Semua',
+      hashtag: '',
+      search: '',
+      profileUserId: null,
+      profileTab: 'posts',
+      activeDetailPostId: null,
+      uploadedPostImg: null,
+      selectedTemplate: { gradient: 'linear-gradient(135deg, #f97316, #e11d48)', label: 'PROMO SPESIAL' },
+      signupAvatarData: null,
+      editAvatarData: null
+    };
+
+    // ==============================================
+    // HELPER & PERSISTENCE
+    // ==============================================
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+          db = JSON.parse(raw);
+        } else {
+          db = {
+            users: structuredClone(DEFAULT_USERS),
+            posts: structuredClone(DEFAULT_POSTS),
+            stories: structuredClone(DEFAULT_STORIES)
+          };
+          saveDB();
+        }
+      } catch (e) {
+        db = { users: structuredClone(DEFAULT_USERS), posts: structuredClone(DEFAULT_POSTS), stories: structuredClone(DEFAULT_STORIES) };
+      }
+
+      const savedId = localStorage.getItem(SESSION_KEY);
+      if (savedId) {
+        currentUser = db.users.find(u => u.id === savedId) || null;
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(DB_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      loadDB();
+      currentUser = db.users[0];
+      localStorage.setItem(SESSION_KEY, currentUser.id);
+      renderAll();
+      showToast('Data demo berhasil direset!', 'refresh-cw');
+    }
+
+    function getUserById(id) {
+      return db.users.find(u => u.id === id) || { name: 'Pengguna', username: 'user', color: 'linear-gradient(135deg,#64748b,#334155)', wa: '', category: 'Pribadi', bio: '', following: [], savedPosts: [] };
+    }
+
+    function getInitials(name) {
+      return (name || 'LF').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+    }
+
+    function renderAvatarContent(user) {
+      if (user.avatar) return `<img src="${user.avatar}" alt="${user.name}" class="w-full h-full object-cover" />`;
+      return getInitials(user.name);
+    }
+
+    function waLink(number, title) {
+      if (!number) return null;
+      const clean = number.replace(/\D/g, '').replace(/^0/, '62');
+      return `https://wa.me/${clean}?text=${encodeURIComponent('Halo, saya tertarik dengan postingan "' + title + '" di LokalFeed.')}`;
+    }
+
+    function formatCaption(text) {
+      const safe = (text || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return safe.replace(/(#[a-zA-Z0-9_]+)/g, '<button onclick="filterByHashtag(\'$1\')" class="text-sky-600 dark:text-sky-400 hover:underline font-medium">$1</button>');
+    }
+
+    // ==============================================
+    // TEMA DARK / LIGHT MODE
+    // ==============================================
+    function initTheme() {
+      const t = localStorage.getItem(THEME_KEY);
+      if (t === 'dark') document.documentElement.classList.add('dark');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      lucide.createIcons();
+    }
+
+    // ==============================================
+    // AUTENTIKASI (LOGIN, SIGN UP, LOGOUT, GANTI AKUN)
+    // ==============================================
+    function openAuthOverlay(canClose = false) {
+      document.getElementById('auth-overlay').classList.remove('hidden');
+      document.getElementById('auth-close-btn').classList.toggle('hidden', !canClose);
+      document.getElementById('auth-error').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAuthOverlay() {
+      if (!currentUser) return;
+      document.getElementById('auth-overlay').classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('form-signup').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-error').classList.add('hidden');
+
+      document.getElementById('auth-tab-login').className = isLogin
+        ? 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-500 dark:text-slate-400';
+      document.getElementById('auth-tab-signup').className = !isLogin
+        ? 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-500 dark:text-slate-400';
+    }
+
+    function showAuthError(msg) {
+      document.getElementById('auth-error-text').textContent = msg;
+      document.getElementById('auth-error').classList.remove('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const uname = document.getElementById('login-username').value.trim().toLowerCase().replace(/^@/, '');
+      const pass = document.getElementById('login-password').value;
+
+      const user = db.users.find(u => u.username.toLowerCase() === uname && u.password === pass);
+      if (!user) {
+        showAuthError('Username atau password salah. Coba akun demo @kedainusantara / 1234');
+        return;
+      }
+
+      currentUser = user;
+      localStorage.setItem(SESSION_KEY, user.id);
+      closeAuthOverlay();
+      document.getElementById('form-login').reset();
+      switchView('feed');
+      showToast(`Selamat datang kembali, ${user.name}!`, 'check-circle');
+    }
+
+    function loginDemoAccount() {
+      const demo = db.users.find(u => u.username === 'kedainusantara') || db.users[0];
+      currentUser = demo;
+      localStorage.setItem(SESSION_KEY, demo.id);
+      closeAuthOverlay();
+      switchView('feed');
+      showToast(`Masuk sebagai akun demo: ${demo.name}`, 'sparkles');
+    }
+
+    function handleSignupAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        ui.signupAvatarData = ev.target.result;
+        document.getElementById('signup-avatar-preview').innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const username = document.getElementById('signup-username').value.trim().toLowerCase().replace(/^@/, '');
+      const password = document.getElementById('signup-password').value;
+      const wa = document.getElementById('signup-wa').value.trim();
+      const category = document.getElementById('signup-category').value;
+      const bio = document.getElementById('signup-bio').value.trim() || `Halo! Saya menggunakan LokalFeed sebagai akun ${category}.`;
+
+      if (/\s/.test(username)) {
+        showAuthError('Username tidak boleh mengandung spasi.');
+        return;
+      }
+      if (password.length < 4) {
+        showAuthError('Password minimal 4 karakter.');
+        return;
+      }
+      if (db.users.some(u => u.username.toLowerCase() === username)) {
+        showAuthError(`Username @${username} sudah digunakan. Silakan pilih yang lain.`);
+        return;
+      }
+
+      const gradients = [
+        'linear-gradient(135deg, #f97316, #e11d48)',
+        'linear-gradient(135deg, #0ea5e9, #2563eb)',
+        'linear-gradient(135deg, #10b981, #059669)',
+        'linear-gradient(135deg, #8b5cf6, #d946ef)'
+      ];
+      const newUser = {
+        id: 'u_' + Date.now(),
+        name, username, password, wa, category, bio,
+        avatar: ui.signupAvatarData,
+        color: gradients[Math.floor(Math.random() * gradients.length)],
+        following: [],
+        savedPosts: []
+      };
+
+      db.users.push(newUser);
+      saveDB();
+      currentUser = newUser;
+      localStorage.setItem(SESSION_KEY, newUser.id);
+      ui.signupAvatarData = null;
+      document.getElementById('form-signup').reset();
+      closeAuthOverlay();
+      switchView('feed');
+      showToast(`Akun @${username} berhasil dibuat!`, 'check-circle');
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      openAuthOverlay(false);
+      showToast('Anda telah keluar dari akun', 'log-out');
+    }
+
+    // ==============================================
+    // RENDER UTAMA
+    // ==============================================
+    function renderAll() {
+      if (!currentUser) {
+        openAuthOverlay(false);
+        return;
+      }
+      renderUserSidebar();
+      renderStories();
+      renderCategoryFilters();
+      renderSuggestedAccounts();
+      renderPopularHashtags();
+      renderFeed();
+      renderExplore();
+      renderSaved();
+      if (ui.view === 'profile') renderProfile();
+      lucide.createIcons();
+    }
+
+    function renderUserSidebar() {
+      const av = document.getElementById('sidebar-user-avatar');
+      av.innerHTML = renderAvatarContent(currentUser);
+      av.style.background = currentUser.color;
+      document.getElementById('sidebar-user-name').textContent = currentUser.name;
+      document.getElementById('sidebar-user-handle').textContent = '@' + currentUser.username;
+    }
+
+    function renderStories() {
+      const container = document.getElementById('stories-container');
+      container.innerHTML = db.stories.map(s => {
+        const u = getUserById(s.userId);
+        const seen = (s.seenBy || []).includes(currentUser.id);
+        return `
+          <button onclick="openStory('${s.id}')" class="flex flex-col items-center gap-1.5 shrink-0 group">
+            <div class="p-[2.5px] rounded-full ${seen ? 'story-ring-seen' : 'story-ring'} transition-transform group-hover:scale-105">
+              <div class="w-14 h-14 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-white font-bold text-sm overflow-hidden" style="background:${u.color}">
+                ${renderAvatarContent(u)}
+              </div>
+            </div>
+            <span class="text-[11px] font-medium max-w-[66px] truncate">${u.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCategoryFilters() {
+      const html = CATEGORIES.map(cat => {
+        const active = ui.category === cat;
+        return `<button onclick="setCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${
+          active
+            ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white'
+            : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+        }">${cat}</button>`;
+      }).join('');
+      document.getElementById('category-filters').innerHTML = html;
+      document.getElementById('explore-filters').innerHTML = html;
+
+      const ind = document.getElementById('active-tag-indicator');
+      ind.classList.toggle('hidden', !ui.hashtag);
+      if (ui.hashtag) document.getElementById('active-tag-name').textContent = ui.hashtag;
+    }
+
+    function renderSuggestedAccounts() {
+      const others = db.users.filter(u => u.id !== currentUser.id).slice(0, 4);
+      document.getElementById('suggested-accounts').innerHTML = others.map(u => {
+        const isFollowing = (currentUser.following || []).includes(u.id);
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <div onclick="openProfile('${u.id}')" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 overflow-hidden" style="background:${u.color}">
+                ${renderAvatarContent(u)}
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold truncate">${u.name}</p>
+                <p class="text-[11px] text-slate-400 truncate">@${u.username} • ${u.category}</p>
+              </div>
+            </div>
+            <button onclick="toggleFollow('${u.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 transition-colors ${
+              isFollowing ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400'
+            }">${isFollowing ? 'Mengikuti' : 'Ikuti'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPopularHashtags() {
+      const tags = ['#kuliner', '#kopilokal', '#promo', '#infowarga', '#umkm', '#jasa', '#elektronik', '#fashion'];
+      document.getElementById('popular-hashtags').innerHTML = tags.map(t =>
+        `<button onclick="filterByHashtag('${t}')" class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 text-xs font-medium transition-colors">${t}</button>`
+      ).join('');
+    }
+
+    function getFilteredPosts() {
+      return db.posts.filter(p => {
+        const u = getUserById(p.userId);
+        const matchCat = ui.category === 'Semua' || p.category === ui.category;
+        const matchTag = !ui.hashtag || (p.caption || '').toLowerCase().includes(ui.hashtag.toLowerCase());
+        const q = ui.search.trim().toLowerCase().replace(/^@/, '');
+        const matchSearch = !q || p.title.toLowerCase().includes(q) || p.caption.toLowerCase().includes(q) || u.username.toLowerCase().includes(q) || u.name.toLowerCase().includes(q);
+        return matchCat && matchTag && matchSearch;
+      });
+    }
+
+    function renderPostMedia(post) {
+      if (post.image) return `<img src="${post.image}" alt="${post.title}" class="w-full h-full object-cover" />`;
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white select-none" style="background:${post.gradient}">
+          <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] font-bold tracking-wider uppercase mb-2">${post.labelOnImage || post.category}</span>
+          <h4 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight drop-shadow max-w-sm">${post.title}</h4>
+          ${post.price ? `<p class="mt-3 px-4 py-1.5 rounded-full bg-white text-slate-900 font-display font-bold text-sm shadow-lg">${post.price}</p>` : ''}
+        </div>`;
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('feed-posts-container');
+      const posts = getFilteredPosts();
+      if (posts.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center">
+            <i data-lucide="search-x" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+            <p class="font-semibold">Tidak ada postingan ditemukan</p>
+            <button onclick="clearAllFilters()" class="mt-4 px-4 py-2 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold">Reset Filter</button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = posts.map(post => {
+        const author = getUserById(post.userId);
+        const liked = (post.likedBy || []).includes(currentUser.id);
+        const saved = (currentUser.savedPosts || []).includes(post.id);
+        const isMine = post.userId === currentUser.id;
+        const isFollowing = (currentUser.following || []).includes(post.userId);
+        const wa = waLink(author.wa, post.title);
+
+        return `
+        <article class="bg-white dark:bg-slate-900 sm:rounded-2xl border-y sm:border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden animate-fade-in">
+          <div class="px-4 py-3 flex items-center justify-between gap-2">
+            <div onclick="openProfile('${author.id}')" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 overflow-hidden" style="background:${author.color}">
+                ${renderAvatarContent(author)}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold truncate">${author.name} <span class="text-xs font-normal text-slate-400">@${author.username}</span></p>
+                <p class="text-[11px] text-slate-400">${post.time}${post.location ? ` • ${post.location}` : ''}</p>
+              </div>
+            </div>
+            ${isMine
+              ? `<button onclick="deletePost('${post.id}')" class="p-1.5 rounded-full hover:bg-rose-50 dark:hover:bg-rose-950/50 text-slate-400 hover:text-rose-500" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+              : `<button onclick="toggleFollow('${author.id}')" class="px-3 py-1 rounded-full text-xs font-semibold shrink-0 ${isFollowing ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400'}">${isFollowing ? 'Mengikuti' : 'Ikuti'}</button>`
+            }
+          </div>
+
+          <div ondblclick="handleDoubleTapLike('${post.id}', this)" class="relative w-full aspect-[4/3] sm:aspect-[16/11] bg-slate-100 dark:bg-slate-800 cursor-pointer overflow-hidden">
+            ${renderPostMedia(post)}
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/90 text-slate-900 shadow-sm">${post.category}</span>
+          </div>
+
+          ${(post.price || wa) ? `
+            <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-display font-extrabold text-base">${post.price || 'Info / Tanya Penjual'}</span>
+              ${wa ? `<a href="${wa}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>Pesan via WA</span></a>` : ''}
+            </div>` : ''}
+
+          <div class="px-4 pt-3 pb-1 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <button onclick="toggleLike('${post.id}')" class="active:scale-90 transition-transform"><i data-lucide="heart" class="w-6 h-6 ${liked ? 'fill-rose-500 text-rose-500 animate-heart' : ''}"></i></button>
+              <button onclick="openDetailModal('${post.id}')" class="active:scale-90 transition-transform"><i data-lucide="message-circle" class="w-6 h-6"></i></button>
+              <button onclick="sharePost('${post.id}')" class="active:scale-90 transition-transform"><i data-lucide="share-2" class="w-5 h-5"></i></button>
+            </div>
+            <button onclick="toggleSave('${post.id}')" class="active:scale-90 transition-transform"><i data-lucide="bookmark" class="w-6 h-6 ${saved ? 'fill-current' : ''}"></i></button>
+          </div>
+
+          <div class="px-4 pb-4 space-y-1">
+            <p class="text-xs font-bold">${(post.likedBy || []).length} suka</p>
+            <p class="text-sm leading-relaxed"><span class="font-semibold mr-1">${author.username}</span><span class="font-medium">${post.title}</span> — ${formatCaption(post.caption)}</p>
+            <button onclick="openDetailModal('${post.id}')" class="text-xs text-slate-400 hover:text-slate-600 pt-0.5 block">
+              ${(post.comments || []).length > 0 ? `Lihat ${post.comments.length} komentar` : 'Tambahkan komentar...'}
+            </button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderGridCard(post) {
+      return `
+        <button onclick="openDetailModal('${post.id}')" class="group relative aspect-square rounded-lg sm:rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+          ${post.image
+            ? `<img src="${post.image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />`
+            : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center text-white" style="background:${post.gradient}"><p class="font-display font-bold text-[10px] sm:text-sm line-clamp-2">${post.title}</p>${post.price ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-white/25 text-[9px] font-semibold">${post.price}</span>` : ''}</div>`
+          }
+          <div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all text-white text-xs font-bold gap-3">
+            <span class="flex items-center gap-1"><i data-lucide="heart" class="w-4 h-4 fill-white"></i>${(post.likedBy || []).length}</span>
+            <span class="flex items-center gap-1"><i data-lucide="message-circle" class="w-4 h-4 fill-white"></i>${(post.comments || []).length}</span>
+          </div>
+        </button>`;
+    }
+
+    function renderExplore() {
+      const posts = getFilteredPosts();
+      document.getElementById('explore-grid').innerHTML = posts.length
+        ? posts.map(renderGridCard).join('')
+        : '<div class="col-span-3 py-12 text-center text-sm text-slate-400">Tidak ada katalog ditemukan.</div>';
+    }
+
+    function renderSaved() {
+      const savedIds = currentUser.savedPosts || [];
+      const posts = db.posts.filter(p => savedIds.includes(p.id));
+      document.getElementById('saved-grid').innerHTML = posts.length
+        ? posts.map(renderGridCard).join('')
+        : '<div class="col-span-3 py-12 text-center text-sm text-slate-400">Belum ada postingan tersimpan.</div>';
+    }
+
+    function openProfile(userId) {
+      ui.profileUserId = userId;
+      ui.profileTab = 'posts';
+      switchView('profile');
+    }
+
+    function switchProfileTab(tab) {
+      ui.profileTab = tab;
+      renderProfile();
+      lucide.createIcons();
+    }
+
+    function renderProfile() {
+      const user = getUserById(ui.profileUserId || currentUser.id);
+      const isMe = user.id === currentUser.id;
+      const isFollowing = (currentUser.following || []).includes(user.id);
+      const userPosts = db.posts.filter(p => p.userId === user.id);
+      const followersCount = db.users.filter(u => (u.following || []).includes(user.id)).length;
+
+      const av = document.getElementById('profile-avatar-large');
+      av.innerHTML = renderAvatarContent(user);
+      av.style.background = user.color;
+      document.getElementById('profile-name').textContent = user.name;
+      document.getElementById('profile-handle').textContent = '@' + user.username;
+      document.getElementById('profile-category-badge').textContent = user.category;
+      document.getElementById('profile-bio').textContent = user.bio;
+
+      document.getElementById('stat-posts').textContent = userPosts.length;
+      document.getElementById('stat-followers').textContent = followersCount;
+      document.getElementById('stat-following').textContent = (user.following || []).length;
+
+      document.getElementById('profile-header-actions').innerHTML = isMe
+        ? `<button onclick="openEditProfileModal()" class="px-3 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-900 text-xs font-semibold shadow">Edit Profil</button>`
+        : `<button onclick="toggleFollow('${user.id}')" class="px-4 py-1.5 rounded-full text-xs font-semibold shadow ${isFollowing ? 'bg-white text-slate-900' : 'bg-sky-500 text-white'}">${isFollowing ? 'Mengikuti' : '+ Ikuti'}</button>`;
+
+      const wa = waLink(user.wa, 'Halo dari LokalFeed');
+      document.getElementById('profile-wa-wrap').innerHTML = wa
+        ? `<a href="${wa}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm"><i data-lucide="message-circle" class="w-4 h-4"></i> Hubungi via WhatsApp</a>`
+        : '';
+
+      document.getElementById('tab-prof-saved').classList.toggle('hidden', !isMe);
+      document.getElementById('tab-prof-posts').className = ui.profileTab === 'posts'
+        ? 'py-3 text-xs sm:text-sm font-semibold border-t-2 border-slate-900 dark:border-white -mt-[1px] flex items-center gap-2'
+        : 'py-3 text-xs sm:text-sm font-medium border-t-2 border-transparent text-slate-500 -mt-[1px] flex items-center gap-2';
+      document.getElementById('tab-prof-saved').className = ui.profileTab === 'saved' && isMe
+        ? 'py-3 text-xs sm:text-sm font-semibold border-t-2 border-slate-900 dark:border-white -mt-[1px] flex items-center gap-2'
+        : `${!isMe ? 'hidden' : ''} py-3 text-xs sm:text-sm font-medium border-t-2 border-transparent text-slate-500 -mt-[1px] flex items-center gap-2`;
+
+      const list = ui.profileTab === 'saved' && isMe
+        ? db.posts.filter(p => (currentUser.savedPosts || []).includes(p.id))
+        : userPosts;
+
+      document.getElementById('profile-grid').innerHTML = list.length
+        ? list.map(renderGridCard).join('')
+        : '<div class="col-span-3 py-12 text-center text-sm text-slate-400">Belum ada postingan.</div>';
+    }
+
+    // ==============================================
+    // INTERAKSI
+    // ==============================================
+    function switchView(view) {
+      ui.view = view;
+      ['feed', 'explore', 'saved', 'profile'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const d = document.getElementById(`nav-desk-${v}`);
+        if (d) d.className = v === view
+          ? 'nav-desk-btn w-full flex items-center gap-3.5 px-3 py-3 rounded-xl text-sm font-semibold transition-all text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800'
+          : 'nav-desk-btn w-full flex items-center gap-3.5 px-3 py-3 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/60';
+        const m = document.getElementById(`nav-mob-${v}`);
+        if (m) m.className = v === view ? 'nav-mob-btn p-2.5 rounded-xl text-rose-600' : 'nav-mob-btn p-2.5 rounded-xl text-slate-500 dark:text-slate-400';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    function setCategory(cat) { ui.category = cat; renderAll(); }
+    function filterByHashtag(tag) { ui.hashtag = tag; switchView('feed'); }
+    function clearHashtagFilter() { ui.hashtag = ''; renderAll(); }
+    function handleSearch(val) {
+      ui.search = val;
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !val);
+      renderFeed(); renderExplore(); lucide.createIcons();
+    }
+    function clearSearch() { document.getElementById('global-search').value = ''; handleSearch(''); }
+    function clearAllFilters() { ui.category = 'Semua'; ui.hashtag = ''; ui.search = ''; clearSearch(); renderAll(); }
+
+    function toggleLike(postId) {
+      const p = db.posts.find(x => x.id === postId);
+      if (!p) return;
+      p.likedBy = p.likedBy || [];
+      const idx = p.likedBy.indexOf(currentUser.id);
+      if (idx === -1) p.likedBy.push(currentUser.id);
+      else p.likedBy.splice(idx, 1);
+      saveDB(); renderAll();
+    }
+
+    function handleDoubleTapLike(postId, el) {
+      const p = db.posts.find(x => x.id === postId);
+      if (p && !(p.likedBy || []).includes(currentUser.id)) {
+        p.likedBy = p.likedBy || [];
+        p.likedBy.push(currentUser.id);
+        saveDB(); renderAll();
+      }
+      const h = document.createElement('div');
+      h.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="#f43f5e" stroke="white" stroke-width="1.5"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+      h.className = 'absolute top-1/2 left-1/2 pointer-events-none double-tap-heart';
+      el.appendChild(h);
+      setTimeout(() => h.remove(), 800);
+    }
+
+    function toggleSave(postId) {
+      currentUser.savedPosts = currentUser.savedPosts || [];
+      const idx = currentUser.savedPosts.indexOf(postId);
+      const isNowSaved = idx === -1;
+      if (isNowSaved) currentUser.savedPosts.push(postId);
+      else currentUser.savedPosts.splice(idx, 1);
+      saveDB(); renderAll();
+      showToast(isNowSaved ? 'Disimpan ke Tersimpan' : 'Dihapus dari Tersimpan', 'bookmark');
+    }
+
+    function toggleFollow(targetUserId) {
+      if (targetUserId === currentUser.id) return;
+      currentUser.following = currentUser.following || [];
+      const idx = currentUser.following.indexOf(targetUserId);
+      const isNowFollowing = idx === -1;
+      if (isNowFollowing) currentUser.following.push(targetUserId);
+      else currentUser.following.splice(idx, 1);
+      saveDB(); renderAll();
+      const target = getUserById(targetUserId);
+      showToast(isNowFollowing ? `Mengikuti ${target.name}` : `Berhenti mengikuti ${target.name}`, 'user-check');
+    }
+
+    function deletePost(postId) {
+      const idx = db.posts.findIndex(p => p.id === postId && p.userId === currentUser.id);
+      if (idx === -1) return;
+      db.posts.splice(idx, 1);
+      saveDB();
+      closeDetailModal();
+      renderAll();
+      showToast('Postingan berhasil dihapus', 'trash-2');
+    }
+
+    function sharePost(postId) {
+      const p = db.posts.find(x => x.id === postId);
+      const url = `${window.location.href.split('#')[0]}#post-${postId}`;
+      const ta = document.createElement('textarea');
+      ta.value = `${p.title} ${p.price ? '(' + p.price + ')' : ''} - ${url}`;
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('Link postingan disalin!', 'link');
+    }
+
+    // STORY
+    let storyTimer = null;
+    function openStory(id) {
+      const s = db.stories.find(x => x.id === id);
+      if (!s) return;
+      s.seenBy = s.seenBy || [];
+      if (!s.seenBy.includes(currentUser.id)) s.seenBy.push(currentUser.id);
+      saveDB(); renderStories();
+      const u = getUserById(s.userId);
+      const av = document.getElementById('story-modal-avatar');
+      av.innerHTML = renderAvatarContent(u);
+      av.style.background = u.color;
+      document.getElementById('story-modal-author').textContent = u.name;
+      document.getElementById('story-modal-time').textContent = s.time;
+      document.getElementById('story-modal-bg').style.background = s.bg;
+      document.getElementById('story-modal-badge').textContent = s.badge;
+      document.getElementById('story-modal-title').textContent = s.title;
+      document.getElementById('story-modal-caption').textContent = s.caption;
+      document.getElementById('story-cta-btn').onclick = () => { closeStoryModal(); openProfile(u.id); };
+
+      const bar = document.getElementById('story-progress-bar');
+      bar.classList.remove('story-progress-active'); void bar.offsetWidth; bar.classList.add('story-progress-active');
+      document.getElementById('story-modal').classList.remove('hidden');
+      clearTimeout(storyTimer);
+      storyTimer = setTimeout(closeStoryModal, 5000);
+    }
+    function closeStoryModal() { clearTimeout(storyTimer); document.getElementById('story-modal').classList.add('hidden'); }
+    function openAddStoryModal() { document.getElementById('add-story-modal').classList.remove('hidden'); lucide.createIcons(); }
+    function closeAddStoryModal() { document.getElementById('add-story-modal').classList.add('hidden'); }
+    function submitNewStory(e) {
+      e.preventDefault();
+      db.stories.unshift({
+        id: 's_' + Date.now(),
+        userId: currentUser.id,
+        time: 'Baru saja',
+        badge: document.getElementById('story-badge-input').value.trim(),
+        title: document.getElementById('story-title-input').value.trim(),
+        caption: document.getElementById('story-caption-input').value.trim(),
+        bg: currentUser.color,
+        seenBy: []
+      });
+      saveDB(); closeAddStoryModal(); renderStories();
+      e.target.reset();
+      showToast('Story baru diterbitkan!', 'sparkles');
+    }
+
+    // CREATE POST
+    function openCreateModal() { document.getElementById('create-modal').classList.remove('hidden'); lucide.createIcons(); }
+    function closeCreateModal() {
+      document.getElementById('create-modal').classList.add('hidden');
+      document.getElementById('create-post-form').reset();
+      ui.uploadedPostImg = null;
+      document.getElementById('post-image-preview').classList.add('hidden');
+      document.getElementById('upload-placeholder').classList.remove('hidden');
+      document.getElementById('image-preview-box').style.background = '';
+    }
+    function handleImageUpload(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        ui.uploadedPostImg = ev.target.result;
+        const img = document.getElementById('post-image-preview');
+        img.src = ev.target.result; img.classList.remove('hidden');
+        document.getElementById('upload-placeholder').classList.add('hidden');
+      };
+      r.readAsDataURL(f);
+    }
+    function handleImageUrlInput(url) {
+      if (!url.trim()) return;
+      ui.uploadedPostImg = url.trim();
+      const img = document.getElementById('post-image-preview');
+      img.src = ui.uploadedPostImg; img.classList.remove('hidden');
+      document.getElementById('upload-placeholder').classList.add('hidden');
+    }
+    function selectTemplate(gradient, label) {
+      ui.uploadedPostImg = null;
+      ui.selectedTemplate = { gradient, label };
+      document.getElementById('post-image-url').value = '';
+      document.getElementById('post-image-preview').classList.add('hidden');
+      document.getElementById('image-preview-box').style.background = gradient;
+      document.getElementById('upload-placeholder').innerHTML = `<span class="px-3 py-1 rounded-full bg-white/25 text-white text-xs font-bold">${label}</span>`;
+      document.getElementById('upload-placeholder').classList.remove('hidden');
+    }
+    function submitNewPost(e) {
+      e.preventDefault();
+      const priceVal = document.getElementById('post-price').value.trim();
+      db.posts.unshift({
+        id: 'p_' + Date.now(),
+        userId: currentUser.id,
+        category: document.getElementById('post-category').value,
+        time: 'Baru saja',
+        location: document.getElementById('post-location').value.trim(),
+        title: document.getElementById('post-title').value.trim(),
+        price: priceVal ? (priceVal.startsWith('Rp') ? priceVal : 'Rp ' + priceVal) : '',
+        gradient: ui.selectedTemplate.gradient,
+        labelOnImage: ui.selectedTemplate.label,
+        image: ui.uploadedPostImg,
+        caption: document.getElementById('post-caption').value.trim(),
+        likedBy: [],
+        comments: []
+      });
+      saveDB(); closeCreateModal(); switchView('feed');
+      showToast('Postingan berhasil diterbitkan!', 'check-circle');
+    }
+
+    // DETAIL & KOMENTAR
+    function openDetailModal(id) {
+      const p = db.posts.find(x => x.id === id); if (!p) return;
+      ui.activeDetailPostId = id;
+      const author = getUserById(p.userId);
+      const av = document.getElementById('detail-avatar');
+      av.innerHTML = renderAvatarContent(author); av.style.background = author.color;
+      document.getElementById('detail-author').textContent = `${author.name} (@${author.username})`;
+      document.getElementById('detail-meta').textContent = `${p.time}${p.location ? ' • ' + p.location : ''}`;
+      document.getElementById('detail-author-btn').onclick = () => { closeDetailModal(); openProfile(author.id); };
+
+      const delBtn = document.getElementById('detail-delete-btn');
+      delBtn.classList.toggle('hidden', p.userId !== currentUser.id);
+      delBtn.onclick = () => deletePost(p.id);
+
+      document.getElementById('detail-media').innerHTML = renderPostMedia(p);
+      document.getElementById('detail-badge').textContent = p.category;
+      document.getElementById('detail-badge').className = 'inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 mb-1';
+      document.getElementById('detail-title').textContent = p.title;
+      document.getElementById('detail-price').textContent = p.price || '';
+      document.getElementById('detail-caption').innerHTML = formatCaption(p.caption);
+
+      const wa = waLink(author.wa, p.title);
+      document.getElementById('detail-cta-wrap').innerHTML = wa
+        ? `<a href="${wa}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"><i data-lucide="message-circle" class="w-4 h-4"></i> Pesan via WhatsApp</a>`
+        : '';
+
+      renderDetailComments(p);
+      document.getElementById('detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeDetailModal() { document.getElementById('detail-modal').classList.add('hidden'); ui.activeDetailPostId = null; }
+    function renderDetailComments(p) {
+      const list = p.comments || [];
+      document.getElementById('detail-comment-count').textContent = list.length;
+      document.getElementById('detail-comments-list').innerHTML = list.length
+        ? list.map(c => {
+            const cu = getUserById(c.userId);
+            const canDel = c.userId === currentUser.id;
+            return `<div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3 flex items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold">${cu.name} <span class="font-normal text-[10px] text-slate-400 ml-1">${c.time}</span></p>
+                <p class="text-xs text-slate-700 dark:text-slate-300 mt-0.5">${c.text}</p>
+              </div>
+              ${canDel ? `<button onclick="deleteComment('${p.id}','${c.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+            </div>`;
+          }).join('')
+        : '<p class="text-xs text-slate-400 italic">Belum ada komentar.</p>';
+      lucide.createIcons();
+    }
+    function submitComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('comment-input');
+      const text = input.value.trim(); if (!text || !ui.activeDetailPostId) return;
+      const p = db.posts.find(x => x.id === ui.activeDetailPostId); if (!p) return;
+      p.comments = p.comments || [];
+      p.comments.push({ id: 'c_' + Date.now(), userId: currentUser.id, text, time: 'Baru saja' });
+      saveDB(); input.value = ''; renderDetailComments(p); renderFeed();
+    }
+    function deleteComment(postId, commentId) {
+      const p = db.posts.find(x => x.id === postId); if (!p) return;
+      p.comments = (p.comments || []).filter(c => !(c.id === commentId && c.userId === currentUser.id));
+      saveDB(); renderDetailComments(p); renderFeed();
+      showToast('Komentar dihapus', 'trash-2');
+    }
+
+    // EDIT PROFIL
+    function openEditProfileModal() {
+      ui.editAvatarData = currentUser.avatar;
+      document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(currentUser);
+      document.getElementById('edit-avatar-preview').style.background = currentUser.color;
+      document.getElementById('edit-name').value = currentUser.name;
+      document.getElementById('edit-wa').value = currentUser.wa || '';
+      document.getElementById('edit-category').value = currentUser.category || 'Toko/UMKM';
+      document.getElementById('edit-bio').value = currentUser.bio || '';
+      document.getElementById('edit-profile-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeEditProfileModal() { document.getElementById('edit-profile-modal').classList.add('hidden'); }
+    function handleEditAvatarUpload(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        ui.editAvatarData = ev.target.result;
+        document.getElementById('edit-avatar-preview').innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover" />`;
+      };
+      r.readAsDataURL(f);
+    }
+    function saveProfile(e) {
+      e.preventDefault();
+      currentUser.name = document.getElementById('edit-name').value.trim();
+      currentUser.wa = document.getElementById('edit-wa').value.trim();
+      currentUser.category = document.getElementById('edit-category').value;
+      currentUser.bio = document.getElementById('edit-bio').value.trim();
+      currentUser.avatar = ui.editAvatarData;
+      saveDB(); closeEditProfileModal(); renderAll();
+      showToast('Profil berhasil diperbarui!', 'check-circle');
+    }
+
+    // TOAST
+    let toastTimer = null;
+    function showToast(msg, icon = 'check-circle') {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      document.getElementById('toast-icon').setAttribute('data-lucide', icon);
+      el.classList.remove('hidden'); lucide.createIcons();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // START APP
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadDB();
+      if (!currentUser) {
+        openAuthOverlay(false);
+      } else {
+        renderAll();
+      }
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
