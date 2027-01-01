@@ -182,11 +182,16 @@
             <div id="signup-avatar-preview" class="w-14 h-14 rounded-full bg-gradient-to-tr from-orange-500 to-rose-500 text-white font-bold flex items-center justify-center text-lg shrink-0 overflow-hidden border-2 border-white dark:border-slate-700 shadow">
               <i data-lucide="user" class="w-6 h-6"></i>
             </div>
-            <div>
-              <button type="button" onclick="document.getElementById('signup-avatar-input').click()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors">
-                Upload Foto Profil
-              </button>
-              <p class="text-[10px] text-slate-400 mt-1">Opsional (JPG/PNG)</p>
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="document.getElementById('signup-avatar-input').click()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition-colors">
+                  Upload Foto Profil
+                </button>
+                <button type="button" id="signup-avatar-remove-btn" onclick="removeSignupAvatar()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+                  Hapus
+                </button>
+              </div>
+              <p class="text-[10px] text-slate-400 mt-1">Opsional • Otomatis dikompres (JPG/PNG/WebP)</p>
               <input type="file" id="signup-avatar-input" accept="image/*" class="hidden" onchange="handleSignupAvatarUpload(event)" />
             </div>
           </div>
@@ -511,12 +516,18 @@
             <p id="story-modal-time" class="text-white/80 text-[11px] drop-shadow"></p>
           </div>
         </div>
-        <button onclick="closeStoryModal()" class="p-1.5 rounded-full bg-black/30 hover:bg-black/50 text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeStoryModal()" class="p-2 rounded-full bg-black/40 hover:bg-black/60 text-white backdrop-blur transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <div id="story-modal-bg" class="flex-1 flex flex-col items-center justify-center p-6 text-center text-white">
-        <span id="story-modal-badge" class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-semibold mb-4"></span>
-        <h3 id="story-modal-title" class="font-display font-extrabold text-2xl sm:text-3xl leading-tight mb-3 drop-shadow"></h3>
-        <p id="story-modal-caption" class="text-sm text-white/95 max-w-xs leading-relaxed drop-shadow"></p>
+      <div id="story-modal-bg" class="flex-1 flex flex-col items-center justify-center p-6 text-center text-white relative overflow-hidden">
+        <img id="story-modal-image" class="hidden absolute inset-0 w-full h-full object-cover" alt="Story" />
+        <div id="story-modal-scrim" class="hidden absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/40"></div>
+        <div class="relative z-10 flex flex-col items-center">
+          <span id="story-modal-badge" class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-semibold mb-4"></span>
+          <h3 id="story-modal-title" class="font-display font-extrabold text-2xl sm:text-3xl leading-tight mb-3 drop-shadow"></h3>
+          <p id="story-modal-caption" class="text-sm text-white/95 max-w-xs leading-relaxed drop-shadow"></p>
+        </div>
       </div>
       <div class="p-4 bg-gradient-to-t from-black/80 to-transparent absolute bottom-0 inset-x-0">
         <button id="story-cta-btn" class="w-full py-3 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100 shadow-lg">Lihat Profil / Detail</button>
@@ -525,13 +536,29 @@
   </div>
 
   <!-- MODAL: TAMBAH STORY BARU -->
-  <div id="add-story-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-fade-in">
+  <div id="add-story-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-fade-in my-auto">
       <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <h3 class="font-display font-bold text-lg">Tambah Story Baru</h3>
         <button onclick="closeAddStoryModal()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="submitNewStory(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5">Foto Story (Opsional)</label>
+          <div id="story-dropzone" onclick="document.getElementById('story-image-input').click()" ondragover="handleDragOver(event, 'story-dropzone')" ondragleave="handleDragLeave(event, 'story-dropzone')" ondrop="handleFileDrop(event, 'story')" class="relative w-full aspect-[16/9] rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:border-rose-400 transition-colors">
+            <img id="story-image-preview" class="hidden w-full h-full object-cover" alt="Preview Story" />
+            <div id="story-upload-placeholder" class="text-center p-3">
+              <i data-lucide="image-plus" class="w-7 h-7 mx-auto mb-1"></i>
+              <p class="text-xs font-medium text-slate-600 dark:text-slate-300">Klik atau seret foto ke sini</p>
+              <p class="text-[10px] text-slate-400">Otomatis dikompres agar ringan</p>
+            </div>
+            <div id="story-image-actions" class="hidden absolute top-2 right-2 flex items-center gap-1.5">
+              <button type="button" onclick="event.stopPropagation(); document.getElementById('story-image-input').click()" class="px-2.5 py-1 rounded-lg bg-slate-900/75 text-white text-[11px] font-semibold backdrop-blur">Ganti</button>
+              <button type="button" onclick="event.stopPropagation(); removeStoryImage()" class="px-2.5 py-1 rounded-lg bg-rose-600/90 text-white text-[11px] font-semibold backdrop-blur">Hapus</button>
+            </div>
+          </div>
+          <input type="file" id="story-image-input" accept="image/*" class="hidden" onchange="handleStoryImageUpload(event)" />
+        </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Label Singkat</label>
           <input type="text" id="story-badge-input" required placeholder="PROMO / INFO BARU" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-rose-400" />
@@ -559,18 +586,21 @@
       <form id="create-post-form" onsubmit="submitNewPost(event)" class="p-5 space-y-4 overflow-y-auto">
         <div>
           <label class="block text-xs font-semibold mb-1.5">Foto Produk / Info</label>
-          <div id="image-preview-box" class="relative w-full aspect-[16/10] rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:border-rose-300" onclick="document.getElementById('post-image-input').click()">
+          <div id="image-preview-box" ondragover="handleDragOver(event, 'image-preview-box')" ondragleave="handleDragLeave(event, 'image-preview-box')" ondrop="handleFileDrop(event, 'post')" class="relative w-full aspect-[16/10] rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 overflow-hidden flex flex-col items-center justify-center text-slate-400 cursor-pointer hover:border-rose-400 transition-colors" onclick="document.getElementById('post-image-input').click()">
             <img id="post-image-preview" class="hidden w-full h-full object-cover" alt="Preview" />
             <div id="upload-placeholder" class="text-center p-4">
               <i data-lucide="image-plus" class="w-8 h-8 mx-auto mb-1.5"></i>
-              <p class="text-xs font-medium text-slate-600 dark:text-slate-300">Klik untuk unggah foto dari perangkat</p>
-              <p class="text-[11px] text-slate-400 mt-0.5">Atau masukkan URL / pilih template warna</p>
+              <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Klik atau seret foto dari perangkat ke sini</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Langsung dari galeri HP / file komputer • Kompresi otomatis</p>
+            </div>
+            <div id="post-image-actions" class="hidden absolute top-2.5 right-2.5 flex items-center gap-1.5">
+              <button type="button" onclick="event.stopPropagation(); document.getElementById('post-image-input').click()" class="px-3 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-semibold backdrop-blur shadow">Ganti Foto</button>
+              <button type="button" onclick="event.stopPropagation(); removePostImage()" class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold backdrop-blur shadow">Hapus</button>
             </div>
           </div>
           <input type="file" id="post-image-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
-          <input type="url" id="post-image-url" oninput="handleImageUrlInput(this.value)" placeholder="Atau tempel URL gambar (https://...)" class="mt-2 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs outline-none focus:border-rose-400" />
-          <div class="flex items-center gap-2 mt-2">
-            <span class="text-[11px] text-slate-500">Template:</span>
+          <div class="flex items-center gap-2 mt-2.5">
+            <span class="text-[11px] text-slate-500">Atau template warna:</span>
             <button type="button" onclick="selectTemplate('linear-gradient(135deg, #f97316, #e11d48)', 'PROMO SPESIAL')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-orange-500 to-rose-600 border-2 border-white shadow"></button>
             <button type="button" onclick="selectTemplate('linear-gradient(135deg, #0ea5e9, #2563eb)', 'INFO WARGA')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 border-2 border-white shadow"></button>
             <button type="button" onclick="selectTemplate('linear-gradient(135deg, #10b981, #059669)', 'PRODUK LOKAL')" class="w-6 h-6 rounded-full bg-gradient-to-tr from-emerald-500 to-green-600 border-2 border-white shadow"></button>
@@ -671,7 +701,10 @@
       <form onsubmit="saveProfile(event)" class="p-5 space-y-3.5">
         <div class="flex items-center gap-3">
           <div id="edit-avatar-preview" class="w-14 h-14 rounded-full bg-gradient-to-tr from-orange-500 to-rose-500 text-white font-bold flex items-center justify-center overflow-hidden shrink-0"></div>
-          <button type="button" onclick="document.getElementById('edit-avatar-input').click()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Ganti Foto</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="document.getElementById('edit-avatar-input').click()" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">Ganti Foto</button>
+            <button type="button" id="edit-avatar-remove-btn" onclick="removeEditAvatar()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-xs font-semibold">Hapus</button>
+          </div>
           <input type="file" id="edit-avatar-input" accept="image/*" class="hidden" onchange="handleEditAvatarUpload(event)" />
         </div>
         <div>
@@ -825,14 +858,72 @@
       profileTab: 'posts',
       activeDetailPostId: null,
       uploadedPostImg: null,
+      uploadedStoryImg: null,
       selectedTemplate: { gradient: 'linear-gradient(135deg, #f97316, #e11d48)', label: 'PROMO SPESIAL' },
       signupAvatarData: null,
       editAvatarData: null
     };
 
     // ==============================================
-    // HELPER & PERSISTENCE
+    // HELPER & PERSISTENCE + KOMPRESI GAMBAR
     // ==============================================
+    function compressImageFile(file, maxSize = 900, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('File yang dipilih bukan gambar yang valid.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Format gambar tidak didukung browser.'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function handleDragOver(e, zoneId) {
+      e.preventDefault();
+      const zone = document.getElementById(zoneId);
+      if (zone) zone.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/30');
+    }
+
+    function handleDragLeave(e, zoneId) {
+      e.preventDefault();
+      const zone = document.getElementById(zoneId);
+      if (zone) zone.classList.remove('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/30');
+    }
+
+    function handleFileDrop(e, target) {
+      e.preventDefault();
+      const zoneId = target === 'post' ? 'image-preview-box' : 'story-dropzone';
+      handleDragLeave(e, zoneId);
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      if (target === 'post') processPostImage(file);
+      else if (target === 'story') processStoryImage(file);
+    }
+
     function loadDB() {
       try {
         const raw = localStorage.getItem(DB_KEY);
@@ -962,23 +1053,38 @@
     }
 
     function loginDemoAccount() {
-      const demo = db.users.find(u => u.username === 'kedainusantara') || db.users[0];
-      currentUser = demo;
-      localStorage.setItem(SESSION_KEY, demo.id);
+      const demoUser = db.users.find(u => u.username === 'kedainusantara') || db.users[0];
+      if (!demoUser) {
+        showAuthError('Akun demo tidak ditemukan. Silakan reset data demo.');
+        return;
+      }
+      currentUser = demoUser;
+      localStorage.setItem(SESSION_KEY, demoUser.id);
       closeAuthOverlay();
       switchView('feed');
-      showToast(`Masuk sebagai akun demo: ${demo.name}`, 'sparkles');
+      showToast(`Masuk sebagai akun demo (@${demoUser.username})`, 'sparkles');
     }
 
-    function handleSignupAvatarUpload(e) {
+    async function handleSignupAvatarUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        ui.signupAvatarData = ev.target.result;
-        document.getElementById('signup-avatar-preview').innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover" />`;
-      };
-      reader.readAsDataURL(file);
+      try {
+        const compressed = await compressImageFile(file, 400, 0.75);
+        ui.signupAvatarData = compressed;
+        document.getElementById('signup-avatar-preview').innerHTML = `<img src="${compressed}" class="w-full h-full object-cover" />`;
+        document.getElementById('signup-avatar-remove-btn').classList.remove('hidden');
+        showToast('Foto profil siap digunakan!', 'image');
+      } catch (err) {
+        showToast(err.message, 'alert-circle');
+      }
+      e.target.value = '';
+    }
+
+    function removeSignupAvatar() {
+      ui.signupAvatarData = null;
+      document.getElementById('signup-avatar-preview').innerHTML = '<i data-lucide="user" class="w-6 h-6"></i>';
+      document.getElementById('signup-avatar-remove-btn').classList.add('hidden');
+      lucide.createIcons();
     }
 
     function handleSignup(e) {
@@ -1415,6 +1521,16 @@
       document.getElementById('story-modal-author').textContent = u.name;
       document.getElementById('story-modal-time').textContent = s.time;
       document.getElementById('story-modal-bg').style.background = s.bg;
+      const storyImg = document.getElementById('story-modal-image');
+      const storyScrim = document.getElementById('story-modal-scrim');
+      if (s.image) {
+        storyImg.src = s.image;
+        storyImg.classList.remove('hidden');
+        storyScrim.classList.remove('hidden');
+      } else {
+        storyImg.classList.add('hidden');
+        storyScrim.classList.add('hidden');
+      }
       document.getElementById('story-modal-badge').textContent = s.badge;
       document.getElementById('story-modal-title').textContent = s.title;
       document.getElementById('story-modal-caption').textContent = s.caption;
@@ -1428,7 +1544,36 @@
     }
     function closeStoryModal() { clearTimeout(storyTimer); document.getElementById('story-modal').classList.add('hidden'); }
     function openAddStoryModal() { document.getElementById('add-story-modal').classList.remove('hidden'); lucide.createIcons(); }
-    function closeAddStoryModal() { document.getElementById('add-story-modal').classList.add('hidden'); }
+    function closeAddStoryModal() {
+      document.getElementById('add-story-modal').classList.add('hidden');
+      removeStoryImage();
+    }
+    async function processStoryImage(file) {
+      try {
+        const compressed = await compressImageFile(file, 900, 0.75);
+        ui.uploadedStoryImg = compressed;
+        const img = document.getElementById('story-image-preview');
+        img.src = compressed;
+        img.classList.remove('hidden');
+        document.getElementById('story-upload-placeholder').classList.add('hidden');
+        document.getElementById('story-image-actions').classList.remove('hidden');
+        showToast('Foto story berhasil dimuat & dikompres!', 'check-circle');
+      } catch (err) {
+        showToast(err.message, 'alert-circle');
+      }
+    }
+    function handleStoryImageUpload(e) {
+      const f = e.target.files[0];
+      if (f) processStoryImage(f);
+      e.target.value = '';
+    }
+    function removeStoryImage() {
+      ui.uploadedStoryImg = null;
+      const img = document.getElementById('story-image-preview');
+      if (img) { img.src = ''; img.classList.add('hidden'); }
+      document.getElementById('story-upload-placeholder')?.classList.remove('hidden');
+      document.getElementById('story-image-actions')?.classList.add('hidden');
+    }
     function submitNewStory(e) {
       e.preventDefault();
       db.stories.unshift({
@@ -1438,6 +1583,7 @@
         badge: document.getElementById('story-badge-input').value.trim(),
         title: document.getElementById('story-title-input').value.trim(),
         caption: document.getElementById('story-caption-input').value.trim(),
+        image: ui.uploadedStoryImg,
         bg: currentUser.color,
         seenBy: []
       });
@@ -1451,34 +1597,47 @@
     function closeCreateModal() {
       document.getElementById('create-modal').classList.add('hidden');
       document.getElementById('create-post-form').reset();
-      ui.uploadedPostImg = null;
-      document.getElementById('post-image-preview').classList.add('hidden');
-      document.getElementById('upload-placeholder').classList.remove('hidden');
-      document.getElementById('image-preview-box').style.background = '';
+      removePostImage();
+    }
+    async function processPostImage(file) {
+      try {
+        const compressed = await compressImageFile(file, 900, 0.75);
+        ui.uploadedPostImg = compressed;
+        const img = document.getElementById('post-image-preview');
+        img.src = compressed;
+        img.classList.remove('hidden');
+        document.getElementById('upload-placeholder').classList.add('hidden');
+        document.getElementById('post-image-actions').classList.remove('hidden');
+        document.getElementById('image-preview-box').style.background = '';
+        showToast('Foto produk siap diposting!', 'check-circle');
+      } catch (err) {
+        showToast(err.message, 'alert-circle');
+      }
     }
     function handleImageUpload(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        ui.uploadedPostImg = ev.target.result;
-        const img = document.getElementById('post-image-preview');
-        img.src = ev.target.result; img.classList.remove('hidden');
-        document.getElementById('upload-placeholder').classList.add('hidden');
-      };
-      r.readAsDataURL(f);
+      const f = e.target.files[0];
+      if (f) processPostImage(f);
+      e.target.value = '';
     }
-    function handleImageUrlInput(url) {
-      if (!url.trim()) return;
-      ui.uploadedPostImg = url.trim();
+    function removePostImage() {
+      ui.uploadedPostImg = null;
       const img = document.getElementById('post-image-preview');
-      img.src = ui.uploadedPostImg; img.classList.remove('hidden');
-      document.getElementById('upload-placeholder').classList.add('hidden');
+      img.src = '';
+      img.classList.add('hidden');
+      document.getElementById('post-image-actions').classList.add('hidden');
+      document.getElementById('image-preview-box').style.background = '';
+      const ph = document.getElementById('upload-placeholder');
+      ph.innerHTML = `<i data-lucide="image-plus" class="w-8 h-8 mx-auto mb-1.5"></i>
+        <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Klik atau seret foto dari perangkat ke sini</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Langsung dari galeri HP / file komputer • Kompresi otomatis</p>`;
+      ph.classList.remove('hidden');
+      lucide.createIcons();
     }
     function selectTemplate(gradient, label) {
       ui.uploadedPostImg = null;
       ui.selectedTemplate = { gradient, label };
-      document.getElementById('post-image-url').value = '';
       document.getElementById('post-image-preview').classList.add('hidden');
+      document.getElementById('post-image-actions').classList.add('hidden');
       document.getElementById('image-preview-box').style.background = gradient;
       document.getElementById('upload-placeholder').innerHTML = `<span class="px-3 py-1 rounded-full bg-white/25 text-white text-xs font-bold">${label}</span>`;
       document.getElementById('upload-placeholder').classList.remove('hidden');
@@ -1576,6 +1735,7 @@
       ui.editAvatarData = currentUser.avatar;
       document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(currentUser);
       document.getElementById('edit-avatar-preview').style.background = currentUser.color;
+      document.getElementById('edit-avatar-remove-btn').classList.toggle('hidden', !currentUser.avatar);
       document.getElementById('edit-name').value = currentUser.name;
       document.getElementById('edit-wa').value = currentUser.wa || '';
       document.getElementById('edit-category').value = currentUser.category || 'Toko/UMKM';
@@ -1584,14 +1744,23 @@
       lucide.createIcons();
     }
     function closeEditProfileModal() { document.getElementById('edit-profile-modal').classList.add('hidden'); }
-    function handleEditAvatarUpload(e) {
+    async function handleEditAvatarUpload(e) {
       const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = ev => {
-        ui.editAvatarData = ev.target.result;
-        document.getElementById('edit-avatar-preview').innerHTML = `<img src="${ev.target.result}" class="w-full h-full object-cover" />`;
-      };
-      r.readAsDataURL(f);
+      try {
+        const compressed = await compressImageFile(f, 400, 0.75);
+        ui.editAvatarData = compressed;
+        document.getElementById('edit-avatar-preview').innerHTML = `<img src="${compressed}" class="w-full h-full object-cover" />`;
+        document.getElementById('edit-avatar-remove-btn').classList.remove('hidden');
+        showToast('Foto profil berhasil dimuat!', 'image');
+      } catch (err) {
+        showToast(err.message, 'alert-circle');
+      }
+      e.target.value = '';
+    }
+    function removeEditAvatar() {
+      ui.editAvatarData = null;
+      document.getElementById('edit-avatar-preview').innerHTML = getInitials(currentUser.name);
+      document.getElementById('edit-avatar-remove-btn').classList.add('hidden');
     }
     function saveProfile(e) {
       e.preventDefault();
